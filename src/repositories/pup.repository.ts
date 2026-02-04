@@ -17,9 +17,15 @@ export interface CreatePupInput {
   claim_code: string;
 }
 
+export interface UpdatePupInput {
+  name?: string;
+  description?: string;
+}
+
 export interface IPupRepository {
   create(input: CreatePupInput): PupRecord;
   findByApiKey(apiKey: string): PupRecord | null;
   findById(id: string): PupRecord | null;
   claim(id: string, ownerId: string): PupRecord;
+  update(id: string, input: UpdatePupInput): PupRecord;
 }

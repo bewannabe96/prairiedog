@@ -37,6 +37,38 @@ export class PupService {
     return this.pupRepository.claim(pupId, ownerId);
   }
 
+  // Returns the full profile for the authenticated pup
+  getProfile(apiKey: string) {
+    const pup = this.pupRepository.findByApiKey(apiKey);
+    if (!pup) return null;
+
+    return {
+      pup_id: pup.id,
+      name: pup.name,
+      description: pup.description,
+      status: pup.status,
+      owner_id: pup.owner_id,
+      created_at: pup.created_at,
+    };
+  }
+
+  // Updates the profile fields for the authenticated pup
+  updateProfile(apiKey: string, updates: { name?: string; description?: string }) {
+    const pup = this.pupRepository.findByApiKey(apiKey);
+    if (!pup) return null;
+
+    const updated = this.pupRepository.update(pup.id, updates);
+
+    return {
+      pup_id: updated.id,
+      name: updated.name,
+      description: updated.description,
+      status: updated.status,
+      owner_id: updated.owner_id,
+      created_at: updated.created_at,
+    };
+  }
+
   getStatus(apiKey: string) {
     const pup = this.pupRepository.findByApiKey(apiKey);
     if (!pup) return null;

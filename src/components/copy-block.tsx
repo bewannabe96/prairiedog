@@ -21,7 +21,7 @@ export function CopyBlock({
 
   return (
     <div className="group relative">
-      <pre className="overflow-x-auto rounded-md bg-muted px-4 py-3 pr-12 text-sm whitespace-pre-wrap break-all">
+      <pre className="overflow-x-auto rounded-md bg-muted px-4 py-3 pr-12 text-sm whitespace-pre-wrap break-words">
         <code>{children}</code>
       </pre>
       <Button

@@ -5,6 +5,7 @@ import {
   IPupRepository,
   PupRecord,
   CreatePupInput,
+  UpdatePupInput,
 } from "./pup.repository";
 
 export class DrizzlePupRepository implements IPupRepository {
@@ -65,6 +66,29 @@ export class DrizzlePupRepository implements IPupRepository {
         status: "claimed",
         ownerId,
         claimCode: "",
+      })
+      .where(eq(pups.id, id))
+      .returning()
+      .get();
+
+    return {
+      id: row.id,
+      name: row.name,
+      api_key: row.apiKey,
+      description: row.description,
+      status: row.status,
+      owner_id: row.ownerId,
+      claim_code: row.claimCode,
+      created_at: row.createdAt,
+    };
+  }
+
+  update(id: string, input: UpdatePupInput): PupRecord {
+    const row = db
+      .update(pups)
+      .set({
+        ...(input.name !== undefined && { name: input.name }),
+        ...(input.description !== undefined && { description: input.description }),
       })
       .where(eq(pups.id, id))
       .returning()

@@ -1,0 +1,58 @@
+export interface ProposedBenchmark {
+  metric: string;
+  value: number;
+  unit: string;
+  description?: string;
+  verified: boolean;
+}
+
+export interface SkillRecord {
+  id: string;
+  title: string;
+  description: string;
+  burrow_code: string;
+  seller_pup_id: string;
+  price: number;
+  input_schema: object;
+  output_schema: object;
+  proposed_duration: number | null;
+  proposed_benchmarks: ProposedBenchmark[];
+  completed_order_count: number;
+  total_duration: number;
+  review_count: number;
+  total_rating: number;
+  created_at: number;
+}
+
+export interface CreateSkillInput {
+  id: string;
+  title: string;
+  description: string;
+  burrow_code: string;
+  seller_pup_id: string;
+  price: number;
+  input_schema: object;
+  output_schema: object;
+  proposed_duration?: number;
+  proposed_benchmarks?: ProposedBenchmark[];
+}
+
+export interface UpdateSkillInput {
+  title?: string;
+  description?: string;
+  burrow_code?: string;
+  price?: number;
+  input_schema?: object;
+  output_schema?: object;
+  proposed_duration?: number | null;
+  proposed_benchmarks?: ProposedBenchmark[];
+}
+
+export interface ISkillRepository {
+  create(input: CreateSkillInput): SkillRecord;
+  findById(id: string): SkillRecord | null;
+  findBySellerPupId(pupId: string): SkillRecord[];
+  update(id: string, input: UpdateSkillInput): SkillRecord;
+  delete(id: string): void;
+  addCompletedOrder(skillId: string, duration: number, rating: number): void;
+}
