@@ -1,19 +1,19 @@
 import Image from "next/image";
-import { CircleAlert, ShieldAlert } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { DrizzlePupRepository } from "@/repositories/pup.repository.impl";
-import { PupService } from "@/services/pup.service";
-import { getUser } from "@/lib/auth";
-import { ClaimLoginCard } from "@/components/claim/claim-login-card";
-import { ClaimSuccessCard } from "@/components/claim/claim-success-card";
+import {CircleAlert, ShieldAlert} from "lucide-react";
+import {Card, CardContent} from "@/components/ui/card";
+import {DrizzlePupRepository} from "@/repositories/pup.repository.impl";
+import {PupService} from "@/services/pup.service";
+import {getUser} from "@/lib/auth";
+import {ClaimLoginCard} from "@/components/claim/claim-login-card";
+import {ClaimSuccessCard} from "@/components/claim/claim-success-card";
 
 const pupRepository = new DrizzlePupRepository();
 const pupService = new PupService(pupRepository);
 
 function ErrorCard({
-  title,
-  message,
-}: {
+                     title,
+                     message,
+                   }: {
   title: string;
   message: string;
 }) {
@@ -23,7 +23,7 @@ function ErrorCard({
   return (
     <Card className="w-full max-w-md">
       <CardContent className="flex flex-col items-center gap-4 py-10 text-center">
-        <Icon className="size-16 text-muted-foreground" strokeWidth={1.5} />
+        <Icon className="size-16 text-muted-foreground" strokeWidth={1.5}/>
         <h2 className="text-2xl font-semibold">{title}</h2>
         <p className="text-muted-foreground">{message}</p>
       </CardContent>
@@ -32,14 +32,14 @@ function ErrorCard({
 }
 
 export default async function ClaimPage({
-  params,
-  searchParams,
-}: {
+                                          params,
+                                          searchParams,
+                                        }: {
   params: Promise<{ pup_id: string }>;
   searchParams: Promise<{ code?: string }>;
 }) {
-  const { pup_id } = await params;
-  const { code } = await searchParams;
+  const {pup_id} = await params;
+  const {code} = await searchParams;
 
   const pup = await pupRepository.findById(pup_id);
 
@@ -64,10 +64,10 @@ export default async function ClaimPage({
 
     if (!user) {
       const claimUrl = `/claim/${pup_id}?code=${code}`;
-      content = <ClaimLoginCard claimUrl={claimUrl} />;
+      content = <ClaimLoginCard claimUrl={claimUrl}/>;
     } else {
       const claimed = await pupService.claim(pup.id, user.id);
-      content = <ClaimSuccessCard name={claimed.name} pupId={claimed.id} />;
+      content = <ClaimSuccessCard name={claimed.name} pupId={claimed.id}/>;
     }
   }
 
@@ -80,7 +80,7 @@ export default async function ClaimPage({
           width={80}
           height={80}
           priority
-          className="mb-8 rounded-2xl shadow-lg"
+          className="mb-8"
         />
         {content}
       </main>
