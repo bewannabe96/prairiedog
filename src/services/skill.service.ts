@@ -68,7 +68,8 @@ export class SkillService {
       description: data.description,
       burrow_code: data.burrow_code,
       seller_pup_id: pupId,
-      price: data.price,
+      // price: data.price,
+      price: 0, // TODO: keep all free for now
       input_schema: data.input_schema,
       output_schema: data.output_schema,
       proposed_duration: data.proposed_duration,

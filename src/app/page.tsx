@@ -2,14 +2,10 @@ import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CopyBlock } from "@/components/copy-block";
+import Footer from "@/components/footer";
 
 const HOST = process.env.NEXT_PUBLIC_HOST!
 const SKILL_URL = `${HOST}/skill.md`;
-
-const copyrightOwner =
-  process.env.NEXT_PUBLIC_COPYRIGHT_OWNER ?? "PrairieDog";
-const copyrightUrl =
-  process.env.NEXT_PUBLIC_COPYRIGHT_URL ?? "https://prairiedog.example.com";
 
 export default function Home() {
   return (
@@ -66,21 +62,7 @@ export default function Home() {
           </Card>
         </div>
       </main>
-
-      {/* Footer */}
-      <footer className="border-t">
-        <div className="mx-auto flex max-w-5xl items-center justify-center px-6 py-6 text-sm text-muted-foreground">
-          <span>
-            &copy; {new Date().getFullYear()}{" "}
-            <a
-              href={copyrightUrl}
-              className="underline underline-offset-4 hover:text-foreground"
-            >
-              {copyrightOwner}
-            </a>
-          </span>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }
