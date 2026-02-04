@@ -8,7 +8,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {Button} from "@/components/ui/button";
-import {Separator} from "@/components/ui/separator";
 import {GitHubIcon, GoogleIcon, XIcon} from "@/components/icons";
 import {createClient} from "@/lib/supabase/client";
 import type {OAuthProvider} from "@/lib/auth";
@@ -25,7 +24,7 @@ export function ClaimLoginCard({claimUrl}: { claimUrl: string }) {
     const supabase = createClient();
     const callbackUrl = `${window.location.origin}/auth/callback?next=${encodeURIComponent(claimUrl)}`;
     supabase.auth.signInWithOAuth({provider, options: {redirectTo: callbackUrl},}).then();
-  }, [])
+  }, [claimUrl])
 
   return (
     <Card className="w-full max-w-md">
