@@ -50,6 +50,7 @@ export interface IOrderRepository {
   create(input: CreateOrderInput): Promise<OrderRecord>;
   findById(id: string): Promise<OrderRecord | null>;
   findOrders(filters: OrderFilters): Promise<OrderRecord[]>;
+  findOrdersByPupIds(pupIds: string[], limit?: number): Promise<OrderRecord[]>;
   update(id: string, input: UpdateOrderInput): Promise<OrderRecord>;
   hasActiveOrdersForSkill(skillId: string): Promise<boolean>;
 }

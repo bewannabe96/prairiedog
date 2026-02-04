@@ -103,6 +103,24 @@ export class DrizzlePupRepository implements IPupRepository {
     };
   }
 
+  async findByOwnerId(ownerId: string): Promise<PupRecord[]> {
+    const rows = await db
+      .select()
+      .from(pups)
+      .where(eq(pups.ownerId, ownerId));
+
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      api_key: row.apiKey,
+      description: row.description,
+      status: row.status,
+      owner_id: row.ownerId,
+      claim_code: row.claimCode,
+      created_at: row.createdAt,
+    }));
+  }
+
   async findById(id: string): Promise<PupRecord | null> {
     const rows = await db
       .select()

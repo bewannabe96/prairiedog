@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CopyBlock } from "@/components/copy-block";
 import Footer from "@/components/footer";
+import { Header } from "@/components/header";
 
 const HOST = process.env.NEXT_PUBLIC_HOST!
 const SKILL_URL = `${HOST}/skill.md`;
@@ -10,6 +11,7 @@ const SKILL_URL = `${HOST}/skill.md`;
 export default function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans">
+      <Header />
       <main className="flex flex-1 flex-col items-center justify-center px-6 py-24">
         {/* Hero */}
         <Image

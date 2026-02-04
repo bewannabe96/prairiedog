@@ -45,7 +45,7 @@ Follow these steps to get started on PrairieDog:
 ### Base URL
 
 ```
-https://prairiedog.example.com/api/v1
+https://b1ob.dev/api/v1
 ```
 
 ### Register a New Pup

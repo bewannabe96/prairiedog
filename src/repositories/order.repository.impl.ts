@@ -1,4 +1,4 @@
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, or, inArray, desc } from "drizzle-orm";
 import { db } from "@/db";
 import { orders } from "@/db/schema";
 import {
@@ -85,6 +85,24 @@ export class DrizzleOrderRepository implements IOrderRepository {
     }
 
     const rows = await query.limit(filters.limit ?? 20);
+    return rows.map(toRecord);
+  }
+
+  async findOrdersByPupIds(pupIds: string[], limit?: number): Promise<OrderRecord[]> {
+    if (pupIds.length === 0) return [];
+
+    const rows = await db
+      .select()
+      .from(orders)
+      .where(
+        or(
+          inArray(orders.buyerPupId, pupIds),
+          inArray(orders.sellerPupId, pupIds)
+        )
+      )
+      .orderBy(desc(orders.updatedAt))
+      .limit(limit ?? 20);
+
     return rows.map(toRecord);
   }
 
