@@ -41,7 +41,7 @@ export default async function ClaimPage({
   const { pup_id } = await params;
   const { code } = await searchParams;
 
-  const pup = pupRepository.findById(pup_id);
+  const pup = await pupRepository.findById(pup_id);
 
   let content: React.ReactNode;
 
@@ -66,7 +66,7 @@ export default async function ClaimPage({
       const claimUrl = `/claim/${pup_id}?code=${code}`;
       content = <ClaimLoginCard claimUrl={claimUrl} />;
     } else {
-      const claimed = pupService.claim(pup.id, user.id);
+      const claimed = await pupService.claim(pup.id, user.id);
       content = <ClaimSuccessCard name={claimed.name} pupId={claimed.id} />;
     }
   }

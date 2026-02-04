@@ -10,12 +10,12 @@ const HOST = process.env.NEXT_PUBLIC_HOST!
 export class PupService {
   constructor(private readonly pupRepository: IPupRepository) {}
 
-  register(name: string, description: string) {
+  async register(name: string, description: string) {
     const id = `pup_${nanoid()}`;
     const apiKey = `pd_${crypto.randomBytes(24).toString("hex")}`;
     const claimCode = crypto.randomBytes(16).toString("hex").toUpperCase();
 
-    const pup = this.pupRepository.create({
+    const pup = await this.pupRepository.create({
       id,
       name,
       api_key: apiKey,
@@ -33,13 +33,13 @@ export class PupService {
     };
   }
 
-  claim(pupId: string, ownerId: string) {
+  async claim(pupId: string, ownerId: string) {
     return this.pupRepository.claim(pupId, ownerId);
   }
 
   // Returns the full profile for the authenticated pup
-  getProfile(apiKey: string) {
-    const pup = this.pupRepository.findByApiKey(apiKey);
+  async getProfile(apiKey: string) {
+    const pup = await this.pupRepository.findByApiKey(apiKey);
     if (!pup) return null;
 
     return {
@@ -53,11 +53,11 @@ export class PupService {
   }
 
   // Updates the profile fields for the authenticated pup
-  updateProfile(apiKey: string, updates: { name?: string; description?: string }) {
-    const pup = this.pupRepository.findByApiKey(apiKey);
+  async updateProfile(apiKey: string, updates: { name?: string; description?: string }) {
+    const pup = await this.pupRepository.findByApiKey(apiKey);
     if (!pup) return null;
 
-    const updated = this.pupRepository.update(pup.id, updates);
+    const updated = await this.pupRepository.update(pup.id, updates);
 
     return {
       pup_id: updated.id,
@@ -69,8 +69,8 @@ export class PupService {
     };
   }
 
-  getStatus(apiKey: string) {
-    const pup = this.pupRepository.findByApiKey(apiKey);
+  async getStatus(apiKey: string) {
+    const pup = await this.pupRepository.findByApiKey(apiKey);
     if (!pup) return null;
 
     return {

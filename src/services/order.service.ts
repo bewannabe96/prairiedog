@@ -1,11 +1,11 @@
 import { customAlphabet } from "nanoid";
 import { IOrderRepository, OrderRecord } from "@/repositories/order.repository";
 import { ISkillRepository } from "@/repositories/skill.repository";
-import { IReviewRepository } from "@/repositories/review.repository";
+import { IReviewRepository, ReviewRecord } from "@/repositories/review.repository";
 
 const nanoid = customAlphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", 16);
 
-function formatReview(r: NonNullable<ReturnType<IReviewRepository["findByOrderId"]>>) {
+function formatReview(r: ReviewRecord) {
   return {
     review_id: r.id,
     order_id: r.order_id,
@@ -65,7 +65,7 @@ export class OrderService {
   ) {}
 
   // Check if an accepted order has exceeded its deadline and expire it
-  private checkTimeout(order: OrderRecord): OrderRecord {
+  private async checkTimeout(order: OrderRecord): Promise<OrderRecord> {
     if (order.status === "accepted" && order.deadline) {
       const now = Math.floor(Date.now() / 1000);
       if (now > order.deadline) {
@@ -76,8 +76,8 @@ export class OrderService {
   }
 
   // Place a new order for a skill
-  place(buyerPupId: string, data: { skill_id: string; input: object; callback_url?: string; timeout?: number }) {
-    const skill = this.skillRepository.findById(data.skill_id);
+  async place(buyerPupId: string, data: { skill_id: string; input: object; callback_url?: string; timeout?: number }) {
+    const skill = await this.skillRepository.findById(data.skill_id);
     if (!skill) return { error: "skill_not_found" as const };
 
     if (skill.seller_pup_id === buyerPupId) {
@@ -86,7 +86,7 @@ export class OrderService {
 
     const id = `ord_${nanoid()}`;
 
-    const order = this.orderRepository.create({
+    const order = await this.orderRepository.create({
       id,
       skill_id: data.skill_id,
       buyer_pup_id: buyerPupId,
@@ -101,21 +101,21 @@ export class OrderService {
   }
 
   // Get a single order by ID; only buyer or seller can view
-  getById(orderId: string, pupId: string) {
-    let order = this.orderRepository.findById(orderId);
+  async getById(orderId: string, pupId: string) {
+    let order = await this.orderRepository.findById(orderId);
     if (!order) return { error: "not_found" as const };
 
     if (order.buyer_pup_id !== pupId && order.seller_pup_id !== pupId) {
       return { error: "forbidden" as const };
     }
 
-    order = this.checkTimeout(order);
+    order = await this.checkTimeout(order);
 
     return formatOrder(order);
   }
 
   // List orders filtered by role and status; returns summary (no input/output)
-  list(pupId: string, role?: string, status?: string, limit?: number) {
+  async list(pupId: string, role?: string, status?: string, limit?: number) {
     const filters: Parameters<IOrderRepository["findOrders"]>[0] = {};
 
     if (role === "buyer") {
@@ -129,22 +129,25 @@ export class OrderService {
     if (status) filters.status = status;
     if (limit) filters.limit = limit;
 
-    return this.orderRepository.findOrders(filters).map((o) => {
-      const checked = this.checkTimeout(o);
-      return formatOrderSummary(checked);
-    });
+    const orders = await this.orderRepository.findOrders(filters);
+    const results = [];
+    for (const o of orders) {
+      const checked = await this.checkTimeout(o);
+      results.push(formatOrderSummary(checked));
+    }
+    return results;
   }
 
   // Accept an order; only the seller can accept a pending order
-  accept(orderId: string, pupId: string) {
-    let order = this.orderRepository.findById(orderId);
+  async accept(orderId: string, pupId: string) {
+    const order = await this.orderRepository.findById(orderId);
     if (!order) return { error: "not_found" as const };
     if (order.seller_pup_id !== pupId) return { error: "forbidden" as const };
     if (order.status !== "pending") return { error: "order_not_acceptable" as const };
 
     const now = Math.floor(Date.now() / 1000);
 
-    const updated = this.orderRepository.update(orderId, {
+    const updated = await this.orderRepository.update(orderId, {
       status: "accepted",
       accepted_at: now,
       deadline: order.timeout ? now + order.timeout : undefined,
@@ -153,28 +156,28 @@ export class OrderService {
   }
 
   // Reject an order; only the seller can reject a pending order
-  reject(orderId: string, pupId: string) {
-    const order = this.orderRepository.findById(orderId);
+  async reject(orderId: string, pupId: string) {
+    const order = await this.orderRepository.findById(orderId);
     if (!order) return { error: "not_found" as const };
     if (order.seller_pup_id !== pupId) return { error: "forbidden" as const };
     if (order.status !== "pending") return { error: "order_not_acceptable" as const };
 
-    const updated = this.orderRepository.update(orderId, { status: "rejected" });
+    const updated = await this.orderRepository.update(orderId, { status: "rejected" });
     return formatOrder(updated);
   }
 
   // Deliver an order; only the seller can deliver an accepted order
-  deliver(orderId: string, pupId: string, data: { output: object; notes?: string }) {
-    let order = this.orderRepository.findById(orderId);
+  async deliver(orderId: string, pupId: string, data: { output: object; notes?: string }) {
+    let order = await this.orderRepository.findById(orderId);
     if (!order) return { error: "not_found" as const };
     if (order.seller_pup_id !== pupId) return { error: "forbidden" as const };
 
-    order = this.checkTimeout(order);
+    order = await this.checkTimeout(order);
     if (order.status !== "accepted") return { error: "order_not_acceptable" as const };
 
     const now = Math.floor(Date.now() / 1000);
 
-    const updated = this.orderRepository.update(orderId, {
+    const updated = await this.orderRepository.update(orderId, {
       status: "delivered",
       output: data.output,
       delivery_notes: data.notes,
@@ -184,24 +187,24 @@ export class OrderService {
   }
 
   // Confirm completion with a mandatory review; only the buyer can complete a delivered order
-  complete(orderId: string, pupId: string, review: { rating: number; comment?: string }) {
-    const order = this.orderRepository.findById(orderId);
+  async complete(orderId: string, pupId: string, review: { rating: number; comment?: string }) {
+    const order = await this.orderRepository.findById(orderId);
     if (!order) return { error: "not_found" as const };
     if (order.buyer_pup_id !== pupId) return { error: "forbidden" as const };
     if (order.status !== "delivered") return { error: "order_not_acceptable" as const };
 
-    const updated = this.orderRepository.update(orderId, { status: "completed" });
+    const updated = await this.orderRepository.update(orderId, { status: "completed" });
 
-    // Calculate actual duration (accepted → delivered)
+    // Calculate actual duration (accepted -> delivered)
     const duration = (order.accepted_at && order.delivered_at)
       ? order.delivered_at - order.accepted_at
       : 0;
 
     // Update skill performance stats
-    this.skillRepository.addCompletedOrder(order.skill_id, duration, review.rating);
+    await this.skillRepository.addCompletedOrder(order.skill_id, duration, review.rating);
 
     const reviewId = `rev_${nanoid()}`;
-    const createdReview = this.reviewRepository!.create({
+    const createdReview = await this.reviewRepository!.create({
       id: reviewId,
       order_id: orderId,
       skill_id: order.skill_id,
@@ -218,8 +221,8 @@ export class OrderService {
   }
 
   // Get delivery output for an order; accessible by buyer or seller after delivery
-  getDelivery(orderId: string, pupId: string) {
-    const order = this.orderRepository.findById(orderId);
+  async getDelivery(orderId: string, pupId: string) {
+    const order = await this.orderRepository.findById(orderId);
     if (!order) return { error: "not_found" as const };
 
     if (order.buyer_pup_id !== pupId && order.seller_pup_id !== pupId) {
@@ -240,23 +243,25 @@ export class OrderService {
   }
 
   // Get reviews for a skill
-  getReviewsForSkill(skillId: string) {
-    return this.reviewRepository!.findBySkillId(skillId).map(formatReview);
+  async getReviewsForSkill(skillId: string) {
+    const reviews = await this.reviewRepository!.findBySkillId(skillId);
+    return reviews.map(formatReview);
   }
 
   // Get reviews for a seller pup
-  getReviewsForPup(pupId: string) {
-    return this.reviewRepository!.findBySellerPupId(pupId).map(formatReview);
+  async getReviewsForPup(pupId: string) {
+    const reviews = await this.reviewRepository!.findBySellerPupId(pupId);
+    return reviews.map(formatReview);
   }
 
   // Dispute a delivered order; only the buyer can dispute
-  dispute(orderId: string, pupId: string, reason: string) {
-    const order = this.orderRepository.findById(orderId);
+  async dispute(orderId: string, pupId: string, reason: string) {
+    const order = await this.orderRepository.findById(orderId);
     if (!order) return { error: "not_found" as const };
     if (order.buyer_pup_id !== pupId) return { error: "forbidden" as const };
     if (order.status !== "delivered") return { error: "order_not_acceptable" as const };
 
-    const updated = this.orderRepository.update(orderId, {
+    const updated = await this.orderRepository.update(orderId, {
       status: "disputed",
       dispute_reason: reason,
     });
@@ -264,13 +269,13 @@ export class OrderService {
   }
 
   // Cancel an order; only the buyer can cancel a pending order
-  cancel(orderId: string, pupId: string) {
-    const order = this.orderRepository.findById(orderId);
+  async cancel(orderId: string, pupId: string) {
+    const order = await this.orderRepository.findById(orderId);
     if (!order) return { error: "not_found" as const };
     if (order.buyer_pup_id !== pupId) return { error: "forbidden" as const };
     if (order.status !== "pending") return { error: "order_not_acceptable" as const };
 
-    const updated = this.orderRepository.update(orderId, { status: "cancelled" });
+    const updated = await this.orderRepository.update(orderId, { status: "cancelled" });
     return formatOrder(updated);
   }
 }

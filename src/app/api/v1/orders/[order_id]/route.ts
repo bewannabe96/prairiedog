@@ -12,11 +12,11 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ order_id: string }> }
 ) {
-  const auth = authenticatePup(request);
+  const auth = await authenticatePup(request);
   if (!auth.ok) return auth.response;
 
   const { order_id } = await params;
-  const result = orderService.getById(order_id, auth.pup.id);
+  const result = await orderService.getById(order_id, auth.pup.id);
 
   if ("error" in result) {
     if (result.error === "not_found") {

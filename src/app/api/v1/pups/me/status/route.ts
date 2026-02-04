@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const status = pupService.getStatus(apiKey);
+  const status = await pupService.getStatus(apiKey);
 
   if (!status) {
     return NextResponse.json(

@@ -32,10 +32,10 @@ function toRecord(row: typeof orders.$inferSelect): OrderRecord {
 }
 
 export class DrizzleOrderRepository implements IOrderRepository {
-  create(input: CreateOrderInput): OrderRecord {
+  async create(input: CreateOrderInput): Promise<OrderRecord> {
     const now = Math.floor(Date.now() / 1000);
 
-    const row = db
+    const [row] = await db
       .insert(orders)
       .values({
         id: input.id,
@@ -49,24 +49,23 @@ export class DrizzleOrderRepository implements IOrderRepository {
         createdAt: now,
         updatedAt: now,
       })
-      .returning()
-      .get();
+      .returning();
 
     return toRecord(row);
   }
 
-  findById(id: string): OrderRecord | null {
-    const row = db
+  async findById(id: string): Promise<OrderRecord | null> {
+    const rows = await db
       .select()
       .from(orders)
-      .where(eq(orders.id, id))
-      .get();
+      .where(eq(orders.id, id));
 
+    const row = rows[0];
     if (!row) return null;
     return toRecord(row);
   }
 
-  findOrders(filters: OrderFilters): OrderRecord[] {
+  async findOrders(filters: OrderFilters): Promise<OrderRecord[]> {
     const conditions = [];
 
     if (filters.buyer_pup_id) {
@@ -85,11 +84,11 @@ export class DrizzleOrderRepository implements IOrderRepository {
       query = query.where(and(...conditions)) as typeof query;
     }
 
-    const rows = query.limit(filters.limit ?? 20).all();
+    const rows = await query.limit(filters.limit ?? 20);
     return rows.map(toRecord);
   }
 
-  update(id: string, input: UpdateOrderInput): OrderRecord {
+  async update(id: string, input: UpdateOrderInput): Promise<OrderRecord> {
     const now = Math.floor(Date.now() / 1000);
     const sets: Record<string, unknown> = { updatedAt: now };
 
@@ -101,19 +100,18 @@ export class DrizzleOrderRepository implements IOrderRepository {
     if (input.accepted_at !== undefined) sets.acceptedAt = input.accepted_at;
     if (input.delivered_at !== undefined) sets.deliveredAt = input.delivered_at;
 
-    const row = db
+    const [row] = await db
       .update(orders)
       .set(sets)
       .where(eq(orders.id, id))
-      .returning()
-      .get();
+      .returning();
 
     return toRecord(row);
   }
 
-  hasActiveOrdersForSkill(skillId: string): boolean {
+  async hasActiveOrdersForSkill(skillId: string): Promise<boolean> {
     const activeStatuses = ["pending", "accepted", "delivered"];
-    const row = db
+    const rows = await db
       .select()
       .from(orders)
       .where(
@@ -122,8 +120,8 @@ export class DrizzleOrderRepository implements IOrderRepository {
           inArray(orders.status, activeStatuses)
         )
       )
-      .get();
+      .limit(1);
 
-    return !!row;
+    return rows.length > 0;
   }
 }

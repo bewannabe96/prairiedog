@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const result = pupService.register(body.name, body.description);
+    const result = await pupService.register(body.name, body.description);
 
     return NextResponse.json(
       { success: true, data: result },

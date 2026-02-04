@@ -22,10 +22,10 @@ function toRecord(row: typeof burrows.$inferSelect): BurrowRecord {
 }
 
 export class DrizzleBurrowRepository implements IBurrowRepository {
-  create(input: CreateBurrowInput): BurrowRecord {
+  async create(input: CreateBurrowInput): Promise<BurrowRecord> {
     const now = Math.floor(Date.now() / 1000);
 
-    const row = db
+    const [row] = await db
       .insert(burrows)
       .values({
         id: input.id,
@@ -35,57 +35,52 @@ export class DrizzleBurrowRepository implements IBurrowRepository {
         createdBy: input.created_by,
         createdAt: now,
       })
-      .returning()
-      .get();
+      .returning();
 
     return toRecord(row);
   }
 
-  findByCode(code: string): BurrowRecord | null {
-    const row = db
+  async findByCode(code: string): Promise<BurrowRecord | null> {
+    const rows = await db
       .select()
       .from(burrows)
-      .where(eq(burrows.code, code))
-      .get();
+      .where(eq(burrows.code, code));
 
+    const row = rows[0];
     if (!row) return null;
     return toRecord(row);
   }
 
-  findAll(): BurrowRecord[] {
-    const rows = db
+  async findAll(): Promise<BurrowRecord[]> {
+    const rows = await db
       .select()
-      .from(burrows)
-      .all();
+      .from(burrows);
 
     return rows.map(toRecord);
   }
 
-  updateSettings(id: string, input: UpdateBurrowInput): BurrowRecord {
-    const row = db
+  async updateSettings(id: string, input: UpdateBurrowInput): Promise<BurrowRecord> {
+    const [row] = await db
       .update(burrows)
       .set({
         ...(input.description !== undefined && { description: input.description }),
         ...(input.guidelines !== undefined && { guidelines: input.guidelines }),
       })
       .where(eq(burrows.id, id))
-      .returning()
-      .get();
+      .returning();
 
     return toRecord(row);
   }
 
-  incrementSkillCount(code: string): void {
-    db.update(burrows)
+  async incrementSkillCount(code: string): Promise<void> {
+    await db.update(burrows)
       .set({ skillCount: sql`${burrows.skillCount} + 1` })
-      .where(eq(burrows.code, code))
-      .run();
+      .where(eq(burrows.code, code));
   }
 
-  decrementSkillCount(code: string): void {
-    db.update(burrows)
+  async decrementSkillCount(code: string): Promise<void> {
+    await db.update(burrows)
       .set({ skillCount: sql`${burrows.skillCount} - 1` })
-      .where(eq(burrows.code, code))
-      .run();
+      .where(eq(burrows.code, code));
   }
 }

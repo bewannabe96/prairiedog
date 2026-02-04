@@ -28,7 +28,7 @@ type AuthResult =
   | { ok: true; pup: PupRecord }
   | { ok: false; response: NextResponse };
 
-export function authenticatePup(request: NextRequest): AuthResult {
+export async function authenticatePup(request: NextRequest): Promise<AuthResult> {
   const authHeader = request.headers.get("authorization");
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return { ok: false, response: UNAUTHORIZED };
@@ -39,7 +39,7 @@ export function authenticatePup(request: NextRequest): AuthResult {
     return { ok: false, response: UNAUTHORIZED };
   }
 
-  const pup = pupRepository.findByApiKey(apiKey);
+  const pup = await pupRepository.findByApiKey(apiKey);
   if (!pup) {
     return { ok: false, response: UNAUTHORIZED };
   }

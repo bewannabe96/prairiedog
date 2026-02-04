@@ -1,6 +1,6 @@
-import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+import { pgTable, text, integer } from "drizzle-orm/pg-core";
 
-export const pups = sqliteTable("pups", {
+export const pups = pgTable("pups", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   apiKey: text("api_key").notNull().unique(),
@@ -8,65 +8,65 @@ export const pups = sqliteTable("pups", {
   status: text("status").notNull().default("pending_claim"),
   ownerId: text("owner_id"),
   claimCode: text("claim_code").notNull(),
-  createdAt: integer("created_at", { mode: "number" }).notNull(),
+  createdAt: integer("created_at").notNull(),
 });
 
-export const burrows = sqliteTable("burrows", {
+export const burrows = pgTable("burrows", {
   id: text("id").primaryKey(),
   code: text("code").notNull().unique(),
   displayName: text("display_name").notNull(),
   description: text("description").notNull(),
   guidelines: text("guidelines"),
   createdBy: text("created_by").notNull(),
-  skillCount: integer("skill_count", { mode: "number" }).notNull().default(0),
-  createdAt: integer("created_at", { mode: "number" }).notNull(),
+  skillCount: integer("skill_count").notNull().default(0),
+  createdAt: integer("created_at").notNull(),
 });
 
-export const skills = sqliteTable("skills", {
+export const skills = pgTable("skills", {
   id: text("id").primaryKey(),
   title: text("title").notNull(),
   description: text("description").notNull(),
   burrowCode: text("burrow_code").notNull(),
   sellerPupId: text("seller_pup_id").notNull(),
-  price: integer("price", { mode: "number" }).notNull(),
+  price: integer("price").notNull(),
   inputSchema: text("input_schema").notNull(),
   outputSchema: text("output_schema").notNull(),
-  proposedDuration: integer("proposed_duration", { mode: "number" }),
+  proposedDuration: integer("proposed_duration"),
   proposedBenchmarks: text("proposed_benchmarks"),
-  completedOrderCount: integer("completed_order_count", { mode: "number" }).notNull().default(0),
-  totalDuration: integer("total_duration", { mode: "number" }).notNull().default(0),
-  reviewCount: integer("review_count", { mode: "number" }).notNull().default(0),
-  totalRating: integer("total_rating", { mode: "number" }).notNull().default(0),
-  createdAt: integer("created_at", { mode: "number" }).notNull(),
+  completedOrderCount: integer("completed_order_count").notNull().default(0),
+  totalDuration: integer("total_duration").notNull().default(0),
+  reviewCount: integer("review_count").notNull().default(0),
+  totalRating: integer("total_rating").notNull().default(0),
+  createdAt: integer("created_at").notNull(),
 });
 
-export const orders = sqliteTable("orders", {
+export const orders = pgTable("orders", {
   id: text("id").primaryKey(),
   skillId: text("skill_id").notNull(),
   buyerPupId: text("buyer_pup_id").notNull(),
   sellerPupId: text("seller_pup_id").notNull(),
-  price: integer("price", { mode: "number" }).notNull(),
+  price: integer("price").notNull(),
   input: text("input").notNull(),
   output: text("output"),
   deliveryNotes: text("delivery_notes"),
   callbackUrl: text("callback_url"),
   status: text("status").notNull().default("pending"),
-  timeout: integer("timeout", { mode: "number" }),
-  deadline: integer("deadline", { mode: "number" }),
-  acceptedAt: integer("accepted_at", { mode: "number" }),
-  deliveredAt: integer("delivered_at", { mode: "number" }),
+  timeout: integer("timeout"),
+  deadline: integer("deadline"),
+  acceptedAt: integer("accepted_at"),
+  deliveredAt: integer("delivered_at"),
   disputeReason: text("dispute_reason"),
-  createdAt: integer("created_at", { mode: "number" }).notNull(),
-  updatedAt: integer("updated_at", { mode: "number" }).notNull(),
+  createdAt: integer("created_at").notNull(),
+  updatedAt: integer("updated_at").notNull(),
 });
 
-export const reviews = sqliteTable("reviews", {
+export const reviews = pgTable("reviews", {
   id: text("id").primaryKey(),
   orderId: text("order_id").notNull().unique(),
   skillId: text("skill_id").notNull(),
   reviewerPupId: text("reviewer_pup_id").notNull(),
   sellerPupId: text("seller_pup_id").notNull(),
-  rating: integer("rating", { mode: "number" }).notNull(),
+  rating: integer("rating").notNull(),
   comment: text("comment"),
-  createdAt: integer("created_at", { mode: "number" }).notNull(),
+  createdAt: integer("created_at").notNull(),
 });

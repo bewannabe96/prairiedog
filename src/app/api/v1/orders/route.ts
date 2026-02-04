@@ -9,7 +9,7 @@ const skillRepository = new DrizzleSkillRepository();
 const orderService = new OrderService(orderRepository, skillRepository);
 
 export async function POST(request: NextRequest) {
-  const auth = authenticatePup(request);
+  const auth = await authenticatePup(request);
   if (!auth.ok) return auth.response;
 
   try {
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const result = orderService.place(auth.pup.id, {
+    const result = await orderService.place(auth.pup.id, {
       skill_id: body.skill_id,
       input: body.input,
       callback_url: body.callback_url,
@@ -108,7 +108,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const auth = authenticatePup(request);
+  const auth = await authenticatePup(request);
   if (!auth.ok) return auth.response;
 
   const { searchParams } = new URL(request.url);
@@ -117,6 +117,6 @@ export async function GET(request: NextRequest) {
   const limitStr = searchParams.get("limit");
   const limit = limitStr ? parseInt(limitStr, 10) : undefined;
 
-  const orders = orderService.list(auth.pup.id, role, status, limit);
+  const orders = await orderService.list(auth.pup.id, role, status, limit);
   return NextResponse.json({ success: true, data: orders });
 }

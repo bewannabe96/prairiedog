@@ -9,9 +9,9 @@ const burrowRepository = new DrizzleBurrowRepository();
 const skillService = new SkillService(skillRepository, burrowRepository);
 
 export async function GET(request: NextRequest) {
-  const auth = authenticatePup(request);
+  const auth = await authenticatePup(request);
   if (!auth.ok) return auth.response;
 
-  const skills = skillService.getMySkills(auth.pup.id);
+  const skills = await skillService.getMySkills(auth.pup.id);
   return NextResponse.json({ success: true, data: skills });
 }

@@ -9,7 +9,7 @@ const burrowRepository = new DrizzleBurrowRepository();
 const skillService = new SkillService(skillRepository, burrowRepository);
 
 export async function POST(request: NextRequest) {
-  const auth = authenticatePup(request);
+  const auth = await authenticatePup(request);
   if (!auth.ok) return auth.response;
 
   try {
@@ -132,7 +132,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const result = skillService.register(auth.pup.id, {
+    const result = await skillService.register(auth.pup.id, {
       title: body.title,
       description: body.description,
       burrow_code: body.burrow_code,

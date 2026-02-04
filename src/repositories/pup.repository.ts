@@ -23,9 +23,9 @@ export interface UpdatePupInput {
 }
 
 export interface IPupRepository {
-  create(input: CreatePupInput): PupRecord;
-  findByApiKey(apiKey: string): PupRecord | null;
-  findById(id: string): PupRecord | null;
-  claim(id: string, ownerId: string): PupRecord;
-  update(id: string, input: UpdatePupInput): PupRecord;
+  create(input: CreatePupInput): Promise<PupRecord>;
+  findByApiKey(apiKey: string): Promise<PupRecord | null>;
+  findById(id: string): Promise<PupRecord | null>;
+  claim(id: string, ownerId: string): Promise<PupRecord>;
+  update(id: string, input: UpdatePupInput): Promise<PupRecord>;
 }

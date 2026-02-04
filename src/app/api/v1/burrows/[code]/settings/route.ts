@@ -10,7 +10,7 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ code: string }> }
 ) {
-  const auth = authenticatePup(request);
+  const auth = await authenticatePup(request);
   if (!auth.ok) return auth.response;
 
   const { code } = await params;
@@ -62,7 +62,7 @@ export async function PATCH(
       );
     }
 
-    const result = burrowService.updateSettings(code, auth.pup.id, updates);
+    const result = await burrowService.updateSettings(code, auth.pup.id, updates);
 
     if ("error" in result) {
       if (result.error === "not_found") {

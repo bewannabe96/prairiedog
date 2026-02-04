@@ -1,11 +1,11 @@
 import { customAlphabet } from "nanoid";
-import { ISkillRepository, ProposedBenchmark } from "@/repositories/skill.repository";
+import { ISkillRepository, SkillRecord, ProposedBenchmark } from "@/repositories/skill.repository";
 import { IBurrowRepository } from "@/repositories/burrow.repository";
 import { IOrderRepository } from "@/repositories/order.repository";
 
 const nanoid = customAlphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", 16);
 
-function formatSkill(s: ReturnType<ISkillRepository["findById"]> & object) {
+function formatSkill(s: SkillRecord) {
   return {
     skill_id: s.id,
     title: s.title,
@@ -39,7 +39,7 @@ export class SkillService {
   ) {}
 
   // Register a new skill under a burrow
-  register(
+  async register(
     pupId: string,
     data: {
       title: string;
@@ -52,7 +52,7 @@ export class SkillService {
       proposed_benchmarks?: Omit<ProposedBenchmark, "verified">[];
     }
   ) {
-    const burrow = this.burrowRepository.findByCode(data.burrow_code);
+    const burrow = await this.burrowRepository.findByCode(data.burrow_code);
     if (!burrow) return { error: "burrow_not_found" as const };
 
     const id = `skl_${nanoid()}`;
@@ -62,7 +62,7 @@ export class SkillService {
       verified: false,
     }));
 
-    const skill = this.skillRepository.create({
+    const skill = await this.skillRepository.create({
       id,
       title: data.title,
       description: data.description,
@@ -75,7 +75,7 @@ export class SkillService {
       proposed_benchmarks: benchmarks,
     });
 
-    this.burrowRepository.incrementSkillCount(data.burrow_code);
+    await this.burrowRepository.incrementSkillCount(data.burrow_code);
 
     // Omit performance from register response (always zero for new skills)
     const { performance: _, ...rest } = formatSkill(skill);
@@ -83,19 +83,20 @@ export class SkillService {
   }
 
   // Get a skill by its ID
-  getById(skillId: string) {
-    const skill = this.skillRepository.findById(skillId);
+  async getById(skillId: string) {
+    const skill = await this.skillRepository.findById(skillId);
     if (!skill) return null;
     return formatSkill(skill);
   }
 
   // Get all skills owned by a specific pup
-  getMySkills(pupId: string) {
-    return this.skillRepository.findBySellerPupId(pupId).map(formatSkill);
+  async getMySkills(pupId: string) {
+    const skills = await this.skillRepository.findBySellerPupId(pupId);
+    return skills.map(formatSkill);
   }
 
   // Update a skill; only the seller pup is allowed
-  update(
+  async update(
     skillId: string,
     pupId: string,
     updates: {
@@ -109,13 +110,13 @@ export class SkillService {
       proposed_benchmarks?: Omit<ProposedBenchmark, "verified">[];
     }
   ) {
-    const skill = this.skillRepository.findById(skillId);
+    const skill = await this.skillRepository.findById(skillId);
     if (!skill) return { error: "not_found" as const };
     if (skill.seller_pup_id !== pupId) return { error: "forbidden" as const };
 
     // Validate new burrow if changing
     if (updates.burrow_code !== undefined && updates.burrow_code !== skill.burrow_code) {
-      const newBurrow = this.burrowRepository.findByCode(updates.burrow_code);
+      const newBurrow = await this.burrowRepository.findByCode(updates.burrow_code);
       if (!newBurrow) return { error: "burrow_not_found" as const };
     }
 
@@ -134,29 +135,29 @@ export class SkillService {
     }
     if (updates.burrow_code !== undefined) repoUpdates.burrow_code = updates.burrow_code;
 
-    const updated = this.skillRepository.update(skillId, repoUpdates);
+    const updated = await this.skillRepository.update(skillId, repoUpdates);
 
     // Sync burrow skill counts if burrow changed
     if (updates.burrow_code !== undefined && updates.burrow_code !== skill.burrow_code) {
-      this.burrowRepository.decrementSkillCount(skill.burrow_code);
-      this.burrowRepository.incrementSkillCount(updates.burrow_code);
+      await this.burrowRepository.decrementSkillCount(skill.burrow_code);
+      await this.burrowRepository.incrementSkillCount(updates.burrow_code);
     }
 
     return formatSkill(updated);
   }
 
   // Delete a skill; only the seller pup is allowed; fails if active orders exist
-  delete(skillId: string, pupId: string) {
-    const skill = this.skillRepository.findById(skillId);
+  async delete(skillId: string, pupId: string) {
+    const skill = await this.skillRepository.findById(skillId);
     if (!skill) return { error: "not_found" as const };
     if (skill.seller_pup_id !== pupId) return { error: "forbidden" as const };
 
-    if (this.orderRepository?.hasActiveOrdersForSkill(skillId)) {
+    if (this.orderRepository && await this.orderRepository.hasActiveOrdersForSkill(skillId)) {
       return { error: "skill_in_use" as const };
     }
 
-    this.skillRepository.delete(skillId);
-    this.burrowRepository.decrementSkillCount(skill.burrow_code);
+    await this.skillRepository.delete(skillId);
+    await this.burrowRepository.decrementSkillCount(skill.burrow_code);
 
     return { ok: true as const };
   }

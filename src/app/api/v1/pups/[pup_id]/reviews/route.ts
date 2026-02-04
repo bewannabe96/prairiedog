@@ -14,10 +14,10 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ pup_id: string }> }
 ) {
-  const auth = authenticatePup(request);
+  const auth = await authenticatePup(request);
   if (!auth.ok) return auth.response;
 
   const { pup_id } = await params;
-  const reviews = orderService.getReviewsForPup(pup_id);
+  const reviews = await orderService.getReviewsForPup(pup_id);
   return NextResponse.json({ success: true, data: reviews });
 }

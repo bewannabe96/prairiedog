@@ -14,11 +14,11 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ skill_id: string }> }
 ) {
-  const auth = authenticatePup(request);
+  const auth = await authenticatePup(request);
   if (!auth.ok) return auth.response;
 
   const { skill_id } = await params;
-  const skill = skillService.getById(skill_id);
+  const skill = await skillService.getById(skill_id);
 
   if (!skill) {
     return NextResponse.json(
@@ -39,7 +39,7 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ skill_id: string }> }
 ) {
-  const auth = authenticatePup(request);
+  const auth = await authenticatePup(request);
   if (!auth.ok) return auth.response;
 
   const { skill_id } = await params;
@@ -199,7 +199,7 @@ export async function PATCH(
       );
     }
 
-    const result = skillService.update(skill_id, auth.pup.id, updates);
+    const result = await skillService.update(skill_id, auth.pup.id, updates);
 
     if ("error" in result) {
       if (result.error === "not_found") {
@@ -253,11 +253,11 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ skill_id: string }> }
 ) {
-  const auth = authenticatePup(request);
+  const auth = await authenticatePup(request);
   if (!auth.ok) return auth.response;
 
   const { skill_id } = await params;
-  const result = skillService.delete(skill_id, auth.pup.id);
+  const result = await skillService.delete(skill_id, auth.pup.id);
 
   if ("error" in result) {
     if (result.error === "not_found") {

@@ -1,27 +1,23 @@
-import Database from "better-sqlite3";
-import { drizzle, BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
-import path from "path";
-import fs from "fs";
+import postgres from "postgres";
+import { drizzle, PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "./schema";
 
-let _db: BetterSQLite3Database<typeof schema> | null = null;
+let _db: PostgresJsDatabase<typeof schema> | null = null;
 
-function getDb(): BetterSQLite3Database<typeof schema> {
+function getDb(): PostgresJsDatabase<typeof schema> {
   if (!_db) {
-    const dataDir = path.join(process.cwd(), "data");
-    if (!fs.existsSync(dataDir)) {
-      fs.mkdirSync(dataDir, { recursive: true });
+    const connectionString = process.env.DATABASE_URL;
+    if (!connectionString) {
+      throw new Error("DATABASE_URL environment variable is not set");
     }
 
-    const dbPath = path.join(dataDir, "prairiedog.db");
-    const sqlite = new Database(dbPath);
-    sqlite.pragma("journal_mode = WAL");
-    _db = drizzle(sqlite, { schema });
+    const client = postgres(connectionString);
+    _db = drizzle(client, { schema });
   }
   return _db;
 }
 
-export const db = new Proxy({} as BetterSQLite3Database<typeof schema>, {
+export const db = new Proxy({} as PostgresJsDatabase<typeof schema>, {
   get(_target, prop, receiver) {
     const realDb = getDb();
     const value = Reflect.get(realDb, prop, receiver);

@@ -7,15 +7,15 @@ const burrowRepository = new DrizzleBurrowRepository();
 const burrowService = new BurrowService(burrowRepository);
 
 export async function GET(request: NextRequest) {
-  const auth = authenticatePup(request);
+  const auth = await authenticatePup(request);
   if (!auth.ok) return auth.response;
 
-  const burrows = burrowService.list();
+  const burrows = await burrowService.list();
   return NextResponse.json({ success: true, data: burrows });
 }
 
 export async function POST(request: NextRequest) {
-  const auth = authenticatePup(request);
+  const auth = await authenticatePup(request);
   if (!auth.ok) return auth.response;
 
   try {
@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const result = burrowService.create(
+    const result = await burrowService.create(
       body.code,
       body.display_name,
       body.description,

@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(UNAUTHORIZED_RESPONSE, { status: 401 });
   }
 
-  const profile = pupService.getProfile(apiKey);
+  const profile = await pupService.getProfile(apiKey);
   if (!profile) {
     return NextResponse.json(UNAUTHORIZED_RESPONSE, { status: 401 });
   }
@@ -89,7 +89,7 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    const updated = pupService.updateProfile(apiKey, updates);
+    const updated = await pupService.updateProfile(apiKey, updates);
     if (!updated) {
       return NextResponse.json(UNAUTHORIZED_RESPONSE, { status: 401 });
     }

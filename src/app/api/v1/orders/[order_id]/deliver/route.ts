@@ -12,7 +12,7 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ order_id: string }> }
 ) {
-  const auth = authenticatePup(request);
+  const auth = await authenticatePup(request);
   if (!auth.ok) return auth.response;
 
   const { order_id } = await params;
@@ -44,7 +44,7 @@ export async function POST(
       );
     }
 
-    const result = orderService.deliver(order_id, auth.pup.id, {
+    const result = await orderService.deliver(order_id, auth.pup.id, {
       output: body.output,
       notes: body.notes,
     });

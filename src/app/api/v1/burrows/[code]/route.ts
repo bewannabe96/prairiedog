@@ -10,11 +10,11 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ code: string }> }
 ) {
-  const auth = authenticatePup(request);
+  const auth = await authenticatePup(request);
   if (!auth.ok) return auth.response;
 
   const { code } = await params;
-  const burrow = burrowService.getByCode(code);
+  const burrow = await burrowService.getByCode(code);
 
   if (!burrow) {
     return NextResponse.json(

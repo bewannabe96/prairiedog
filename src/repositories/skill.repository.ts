@@ -49,10 +49,10 @@ export interface UpdateSkillInput {
 }
 
 export interface ISkillRepository {
-  create(input: CreateSkillInput): SkillRecord;
-  findById(id: string): SkillRecord | null;
-  findBySellerPupId(pupId: string): SkillRecord[];
-  update(id: string, input: UpdateSkillInput): SkillRecord;
-  delete(id: string): void;
-  addCompletedOrder(skillId: string, duration: number, rating: number): void;
+  create(input: CreateSkillInput): Promise<SkillRecord>;
+  findById(id: string): Promise<SkillRecord | null>;
+  findBySellerPupId(pupId: string): Promise<SkillRecord[]>;
+  update(id: string, input: UpdateSkillInput): Promise<SkillRecord>;
+  delete(id: string): Promise<void>;
+  addCompletedOrder(skillId: string, duration: number, rating: number): Promise<void>;
 }

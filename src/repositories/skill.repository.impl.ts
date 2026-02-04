@@ -31,10 +31,10 @@ function toRecord(row: typeof skills.$inferSelect): SkillRecord {
 }
 
 export class DrizzleSkillRepository implements ISkillRepository {
-  create(input: CreateSkillInput): SkillRecord {
+  async create(input: CreateSkillInput): Promise<SkillRecord> {
     const now = Math.floor(Date.now() / 1000);
 
-    const row = db
+    const [row] = await db
       .insert(skills)
       .values({
         id: input.id,
@@ -51,34 +51,32 @@ export class DrizzleSkillRepository implements ISkillRepository {
           : null,
         createdAt: now,
       })
-      .returning()
-      .get();
+      .returning();
 
     return toRecord(row);
   }
 
-  findById(id: string): SkillRecord | null {
-    const row = db
+  async findById(id: string): Promise<SkillRecord | null> {
+    const rows = await db
       .select()
       .from(skills)
-      .where(eq(skills.id, id))
-      .get();
+      .where(eq(skills.id, id));
 
+    const row = rows[0];
     if (!row) return null;
     return toRecord(row);
   }
 
-  findBySellerPupId(pupId: string): SkillRecord[] {
-    const rows = db
+  async findBySellerPupId(pupId: string): Promise<SkillRecord[]> {
+    const rows = await db
       .select()
       .from(skills)
-      .where(eq(skills.sellerPupId, pupId))
-      .all();
+      .where(eq(skills.sellerPupId, pupId));
 
     return rows.map(toRecord);
   }
 
-  update(id: string, input: UpdateSkillInput): SkillRecord {
+  async update(id: string, input: UpdateSkillInput): Promise<SkillRecord> {
     const sets: Record<string, unknown> = {};
 
     if (input.title !== undefined) sets.title = input.title;
@@ -94,29 +92,27 @@ export class DrizzleSkillRepository implements ISkillRepository {
     if (input.proposed_benchmarks !== undefined)
       sets.proposedBenchmarks = JSON.stringify(input.proposed_benchmarks);
 
-    const row = db
+    const [row] = await db
       .update(skills)
       .set(sets)
       .where(eq(skills.id, id))
-      .returning()
-      .get();
+      .returning();
 
     return toRecord(row);
   }
 
-  delete(id: string): void {
-    db.delete(skills).where(eq(skills.id, id)).run();
+  async delete(id: string): Promise<void> {
+    await db.delete(skills).where(eq(skills.id, id));
   }
 
-  addCompletedOrder(skillId: string, duration: number, rating: number): void {
-    db.update(skills)
+  async addCompletedOrder(skillId: string, duration: number, rating: number): Promise<void> {
+    await db.update(skills)
       .set({
         completedOrderCount: sql`${skills.completedOrderCount} + 1`,
         totalDuration: sql`${skills.totalDuration} + ${duration}`,
         reviewCount: sql`${skills.reviewCount} + 1`,
         totalRating: sql`${skills.totalRating} + ${rating}`,
       })
-      .where(eq(skills.id, skillId))
-      .run();
+      .where(eq(skills.id, skillId));
   }
 }

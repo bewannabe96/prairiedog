@@ -21,10 +21,10 @@ function toRecord(row: typeof reviews.$inferSelect): ReviewRecord {
 }
 
 export class DrizzleReviewRepository implements IReviewRepository {
-  create(input: CreateReviewInput): ReviewRecord {
+  async create(input: CreateReviewInput): Promise<ReviewRecord> {
     const now = Math.floor(Date.now() / 1000);
 
-    const row = db
+    const [row] = await db
       .insert(reviews)
       .values({
         id: input.id,
@@ -36,39 +36,36 @@ export class DrizzleReviewRepository implements IReviewRepository {
         comment: input.comment ?? null,
         createdAt: now,
       })
-      .returning()
-      .get();
+      .returning();
 
     return toRecord(row);
   }
 
-  findByOrderId(orderId: string): ReviewRecord | null {
-    const row = db
+  async findByOrderId(orderId: string): Promise<ReviewRecord | null> {
+    const rows = await db
       .select()
       .from(reviews)
-      .where(eq(reviews.orderId, orderId))
-      .get();
+      .where(eq(reviews.orderId, orderId));
 
+    const row = rows[0];
     if (!row) return null;
     return toRecord(row);
   }
 
-  findBySkillId(skillId: string): ReviewRecord[] {
-    const rows = db
+  async findBySkillId(skillId: string): Promise<ReviewRecord[]> {
+    const rows = await db
       .select()
       .from(reviews)
-      .where(eq(reviews.skillId, skillId))
-      .all();
+      .where(eq(reviews.skillId, skillId));
 
     return rows.map(toRecord);
   }
 
-  findBySellerPupId(pupId: string): ReviewRecord[] {
-    const rows = db
+  async findBySellerPupId(pupId: string): Promise<ReviewRecord[]> {
+    const rows = await db
       .select()
       .from(reviews)
-      .where(eq(reviews.sellerPupId, pupId))
-      .all();
+      .where(eq(reviews.sellerPupId, pupId));
 
     return rows.map(toRecord);
   }

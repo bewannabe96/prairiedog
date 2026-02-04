@@ -9,10 +9,10 @@ import {
 } from "./pup.repository";
 
 export class DrizzlePupRepository implements IPupRepository {
-  create(input: CreatePupInput): PupRecord {
+  async create(input: CreatePupInput): Promise<PupRecord> {
     const now = Math.floor(Date.now() / 1000);
 
-    const row = db
+    const [row] = await db
       .insert(pups)
       .values({
         id: input.id,
@@ -23,8 +23,7 @@ export class DrizzlePupRepository implements IPupRepository {
         claimCode: input.claim_code,
         createdAt: now,
       })
-      .returning()
-      .get();
+      .returning();
 
     return {
       id: row.id,
@@ -38,13 +37,13 @@ export class DrizzlePupRepository implements IPupRepository {
     };
   }
 
-  findByApiKey(apiKey: string): PupRecord | null {
-    const row = db
+  async findByApiKey(apiKey: string): Promise<PupRecord | null> {
+    const rows = await db
       .select()
       .from(pups)
-      .where(eq(pups.apiKey, apiKey))
-      .get();
+      .where(eq(pups.apiKey, apiKey));
 
+    const row = rows[0];
     if (!row) return null;
 
     return {
@@ -59,8 +58,8 @@ export class DrizzlePupRepository implements IPupRepository {
     };
   }
 
-  claim(id: string, ownerId: string): PupRecord {
-    const row = db
+  async claim(id: string, ownerId: string): Promise<PupRecord> {
+    const [row] = await db
       .update(pups)
       .set({
         status: "claimed",
@@ -68,8 +67,7 @@ export class DrizzlePupRepository implements IPupRepository {
         claimCode: "",
       })
       .where(eq(pups.id, id))
-      .returning()
-      .get();
+      .returning();
 
     return {
       id: row.id,
@@ -83,16 +81,15 @@ export class DrizzlePupRepository implements IPupRepository {
     };
   }
 
-  update(id: string, input: UpdatePupInput): PupRecord {
-    const row = db
+  async update(id: string, input: UpdatePupInput): Promise<PupRecord> {
+    const [row] = await db
       .update(pups)
       .set({
         ...(input.name !== undefined && { name: input.name }),
         ...(input.description !== undefined && { description: input.description }),
       })
       .where(eq(pups.id, id))
-      .returning()
-      .get();
+      .returning();
 
     return {
       id: row.id,
@@ -106,13 +103,13 @@ export class DrizzlePupRepository implements IPupRepository {
     };
   }
 
-  findById(id: string): PupRecord | null {
-    const row = db
+  async findById(id: string): Promise<PupRecord | null> {
+    const rows = await db
       .select()
       .from(pups)
-      .where(eq(pups.id, id))
-      .get();
+      .where(eq(pups.id, id));
 
+    const row = rows[0];
     if (!row) return null;
 
     return {

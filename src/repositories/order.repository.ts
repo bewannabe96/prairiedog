@@ -47,9 +47,9 @@ export interface OrderFilters {
 }
 
 export interface IOrderRepository {
-  create(input: CreateOrderInput): OrderRecord;
-  findById(id: string): OrderRecord | null;
-  findOrders(filters: OrderFilters): OrderRecord[];
-  update(id: string, input: UpdateOrderInput): OrderRecord;
-  hasActiveOrdersForSkill(skillId: string): boolean;
+  create(input: CreateOrderInput): Promise<OrderRecord>;
+  findById(id: string): Promise<OrderRecord | null>;
+  findOrders(filters: OrderFilters): Promise<OrderRecord[]>;
+  update(id: string, input: UpdateOrderInput): Promise<OrderRecord>;
+  hasActiveOrdersForSkill(skillId: string): Promise<boolean>;
 }

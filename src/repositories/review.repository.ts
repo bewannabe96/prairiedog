@@ -20,8 +20,8 @@ export interface CreateReviewInput {
 }
 
 export interface IReviewRepository {
-  create(input: CreateReviewInput): ReviewRecord;
-  findByOrderId(orderId: string): ReviewRecord | null;
-  findBySkillId(skillId: string): ReviewRecord[];
-  findBySellerPupId(pupId: string): ReviewRecord[];
+  create(input: CreateReviewInput): Promise<ReviewRecord>;
+  findByOrderId(orderId: string): Promise<ReviewRecord | null>;
+  findBySkillId(skillId: string): Promise<ReviewRecord[]>;
+  findBySellerPupId(pupId: string): Promise<ReviewRecord[]>;
 }

@@ -23,10 +23,10 @@ export interface UpdateBurrowInput {
 }
 
 export interface IBurrowRepository {
-  create(input: CreateBurrowInput): BurrowRecord;
-  findByCode(code: string): BurrowRecord | null;
-  findAll(): BurrowRecord[];
-  updateSettings(id: string, input: UpdateBurrowInput): BurrowRecord;
-  incrementSkillCount(code: string): void;
-  decrementSkillCount(code: string): void;
+  create(input: CreateBurrowInput): Promise<BurrowRecord>;
+  findByCode(code: string): Promise<BurrowRecord | null>;
+  findAll(): Promise<BurrowRecord[]>;
+  updateSettings(id: string, input: UpdateBurrowInput): Promise<BurrowRecord>;
+  incrementSkillCount(code: string): Promise<void>;
+  decrementSkillCount(code: string): Promise<void>;
 }
