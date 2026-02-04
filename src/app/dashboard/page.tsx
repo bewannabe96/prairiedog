@@ -1,4 +1,4 @@
-import { getMockUser } from "@/lib/mock-auth";
+import { getUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { DashboardService } from "@/services/dashboard.service";
 import { DrizzlePupRepository } from "@/repositories/pup.repository.impl";
@@ -12,7 +12,7 @@ import { EmptyState } from "@/components/dashboard/empty-state";
 import { Bot, Wrench, ShoppingCart, Star, Dog } from "lucide-react";
 
 export default async function DashboardPage() {
-  const user = await getMockUser();
+  const user = await getUser();
   if (!user) redirect("/");
 
   const service = new DashboardService(

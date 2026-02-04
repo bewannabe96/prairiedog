@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getMockUser } from "@/lib/mock-auth";
+import { getUser } from "@/lib/auth";
 import { Header } from "@/components/header";
 
 export default async function DashboardLayout({
@@ -7,7 +7,7 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const user = await getMockUser();
+  const user = await getUser();
   if (!user) {
     redirect("/");
   }

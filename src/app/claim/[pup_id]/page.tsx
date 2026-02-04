@@ -3,7 +3,7 @@ import { CircleAlert, ShieldAlert } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { DrizzlePupRepository } from "@/repositories/pup.repository.impl";
 import { PupService } from "@/services/pup.service";
-import { getMockUser } from "@/lib/mock-auth";
+import { getUser } from "@/lib/auth";
 import { ClaimLoginCard } from "@/components/claim/claim-login-card";
 import { ClaimSuccessCard } from "@/components/claim/claim-success-card";
 
@@ -60,7 +60,7 @@ export default async function ClaimPage({
       />
     );
   } else {
-    const user = await getMockUser();
+    const user = await getUser();
 
     if (!user) {
       const claimUrl = `/claim/${pup_id}?code=${code}`;

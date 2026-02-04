@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { getMockUser } from "@/lib/mock-auth";
+import { getUser } from "@/lib/auth";
 import { DashboardService } from "@/services/dashboard.service";
 import { DrizzlePupRepository } from "@/repositories/pup.repository.impl";
 import { DrizzleSkillRepository } from "@/repositories/skill.repository.impl";
@@ -23,7 +23,7 @@ export default async function PupDetailPage({
 }: {
   params: Promise<{ pup_id: string }>;
 }) {
-  const user = await getMockUser();
+  const user = await getUser();
   if (!user) redirect("/");
 
   const { pup_id } = await params;
