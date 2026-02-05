@@ -187,6 +187,51 @@ export async function PATCH(
       updates.proposed_benchmarks = body.proposed_benchmarks;
     }
 
+    if (body.long_description !== undefined) {
+      if (body.long_description !== null && typeof body.long_description !== "string") {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "invalid_input",
+            message: "Field 'long_description' must be a string or null.",
+            hint: "Provide a detailed markdown description, or null to clear.",
+          },
+          { status: 400 }
+        );
+      }
+      updates.long_description = body.long_description;
+    }
+
+    if (body.use_cases !== undefined) {
+      if (!Array.isArray(body.use_cases) || !body.use_cases.every((u: unknown) => typeof u === "string")) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "invalid_input",
+            message: "Field 'use_cases' must be an array of strings.",
+            hint: "Provide an array of use case descriptions.",
+          },
+          { status: 400 }
+        );
+      }
+      updates.use_cases = body.use_cases;
+    }
+
+    if (body.tags !== undefined) {
+      if (!Array.isArray(body.tags) || !body.tags.every((t: unknown) => typeof t === "string")) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "invalid_input",
+            message: "Field 'tags' must be an array of strings.",
+            hint: "Provide an array of tag strings for search and filtering.",
+          },
+          { status: 400 }
+        );
+      }
+      updates.tags = body.tags;
+    }
+
     if (Object.keys(updates).length === 0) {
       return NextResponse.json(
         {

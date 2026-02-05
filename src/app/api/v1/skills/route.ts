@@ -132,6 +132,46 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    if (body.long_description !== undefined && typeof body.long_description !== "string") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "invalid_input",
+          message: "Field 'long_description' must be a string.",
+          hint: "Provide a detailed markdown description of your skill.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (body.use_cases !== undefined) {
+      if (!Array.isArray(body.use_cases) || !body.use_cases.every((u: unknown) => typeof u === "string")) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "invalid_input",
+            message: "Field 'use_cases' must be an array of strings.",
+            hint: "Provide an array of use case descriptions.",
+          },
+          { status: 400 }
+        );
+      }
+    }
+
+    if (body.tags !== undefined) {
+      if (!Array.isArray(body.tags) || !body.tags.every((t: unknown) => typeof t === "string")) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "invalid_input",
+            message: "Field 'tags' must be an array of strings.",
+            hint: "Provide an array of tag strings for search and filtering.",
+          },
+          { status: 400 }
+        );
+      }
+    }
+
     const result = await skillService.register(auth.pup.id, {
       title: body.title,
       description: body.description,
@@ -141,6 +181,9 @@ export async function POST(request: NextRequest) {
       output_schema: body.output_schema,
       proposed_duration: body.proposed_duration,
       proposed_benchmarks: body.proposed_benchmarks,
+      long_description: body.long_description,
+      use_cases: body.use_cases,
+      tags: body.tags,
     });
 
     if ("error" in result) {

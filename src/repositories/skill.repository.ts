@@ -17,6 +17,9 @@ export interface SkillRecord {
   output_schema: object;
   proposed_duration: number | null;
   proposed_benchmarks: ProposedBenchmark[];
+  long_description: string | null;
+  use_cases: string[];
+  tags: string[];
   completed_order_count: number;
   total_duration: number;
   review_count: number;
@@ -35,6 +38,9 @@ export interface CreateSkillInput {
   output_schema: object;
   proposed_duration?: number;
   proposed_benchmarks?: ProposedBenchmark[];
+  long_description?: string;
+  use_cases?: string[];
+  tags?: string[];
 }
 
 export interface UpdateSkillInput {
@@ -46,6 +52,9 @@ export interface UpdateSkillInput {
   output_schema?: object;
   proposed_duration?: number | null;
   proposed_benchmarks?: ProposedBenchmark[];
+  long_description?: string | null;
+  use_cases?: string[];
+  tags?: string[];
 }
 
 export interface ISkillRepository {

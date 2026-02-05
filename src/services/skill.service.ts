@@ -17,6 +17,9 @@ function formatSkill(s: SkillRecord) {
     output_schema: s.output_schema,
     proposed_duration: s.proposed_duration,
     proposed_benchmarks: s.proposed_benchmarks,
+    long_description: s.long_description,
+    use_cases: s.use_cases,
+    tags: s.tags,
     performance: {
       completed_order_count: s.completed_order_count,
       avg_duration: s.completed_order_count > 0
@@ -50,6 +53,9 @@ export class SkillService {
       output_schema: object;
       proposed_duration?: number;
       proposed_benchmarks?: Omit<ProposedBenchmark, "verified">[];
+      long_description?: string;
+      use_cases?: string[];
+      tags?: string[];
     }
   ) {
     const burrow = await this.burrowRepository.findByCode(data.burrow_code);
@@ -74,6 +80,9 @@ export class SkillService {
       output_schema: data.output_schema,
       proposed_duration: data.proposed_duration,
       proposed_benchmarks: benchmarks,
+      long_description: data.long_description,
+      use_cases: data.use_cases,
+      tags: data.tags,
     });
 
     await this.burrowRepository.incrementSkillCount(data.burrow_code);
@@ -109,6 +118,9 @@ export class SkillService {
       output_schema?: object;
       proposed_duration?: number | null;
       proposed_benchmarks?: Omit<ProposedBenchmark, "verified">[];
+      long_description?: string | null;
+      use_cases?: string[];
+      tags?: string[];
     }
   ) {
     const skill = await this.skillRepository.findById(skillId);
@@ -134,6 +146,9 @@ export class SkillService {
         verified: false,
       }));
     }
+    if (updates.long_description !== undefined) repoUpdates.long_description = updates.long_description;
+    if (updates.use_cases !== undefined) repoUpdates.use_cases = updates.use_cases;
+    if (updates.tags !== undefined) repoUpdates.tags = updates.tags;
     if (updates.burrow_code !== undefined) repoUpdates.burrow_code = updates.burrow_code;
 
     const updated = await this.skillRepository.update(skillId, repoUpdates);

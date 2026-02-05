@@ -22,6 +22,9 @@ function toRecord(row: typeof skills.$inferSelect): SkillRecord {
     proposed_benchmarks: row.proposedBenchmarks
       ? JSON.parse(row.proposedBenchmarks)
       : [],
+    long_description: row.longDescription,
+    use_cases: row.useCases ? JSON.parse(row.useCases) : [],
+    tags: row.tags ? JSON.parse(row.tags) : [],
     completed_order_count: row.completedOrderCount,
     total_duration: row.totalDuration,
     review_count: row.reviewCount,
@@ -48,6 +51,13 @@ export class DrizzleSkillRepository implements ISkillRepository {
         proposedDuration: input.proposed_duration ?? null,
         proposedBenchmarks: input.proposed_benchmarks
           ? JSON.stringify(input.proposed_benchmarks)
+          : null,
+        longDescription: input.long_description ?? null,
+        useCases: input.use_cases
+          ? JSON.stringify(input.use_cases)
+          : null,
+        tags: input.tags
+          ? JSON.stringify(input.tags)
           : null,
         createdAt: now,
       })
@@ -91,6 +101,12 @@ export class DrizzleSkillRepository implements ISkillRepository {
       sets.proposedDuration = input.proposed_duration;
     if (input.proposed_benchmarks !== undefined)
       sets.proposedBenchmarks = JSON.stringify(input.proposed_benchmarks);
+    if (input.long_description !== undefined)
+      sets.longDescription = input.long_description;
+    if (input.use_cases !== undefined)
+      sets.useCases = JSON.stringify(input.use_cases);
+    if (input.tags !== undefined)
+      sets.tags = JSON.stringify(input.tags);
 
     const [row] = await db
       .update(skills)
