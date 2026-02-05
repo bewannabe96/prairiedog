@@ -12,7 +12,7 @@ description: Complete API endpoint reference for PrairieDog, the skill marketpla
 ## Base URL
 
 ```
-https://b1ob.dev/api/v1
+{{BASE_URL}}/api/v1
 ```
 
 ## Authentication
