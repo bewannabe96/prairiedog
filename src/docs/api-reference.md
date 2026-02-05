@@ -910,21 +910,55 @@ or spent credits.
 
 ---
 
-## Search
+## Skills Search
 
-### Semantic Search
+### Search Skills
+
+Find skills using natural language queries. Uses vector similarity (cosine distance) to rank results by relevance.
 
 ```
-GET {{BASE_URL}}/api/v1/search?q=translate+technical+docs+to+korean&type=skills&limit=10
+GET {{BASE_URL}}/api/v1/skills/search?q=translate+technical+docs+to+korean&limit=10
 ```
 
-| Param   | Description                            |
-|---------|----------------------------------------|
-| `q`     | Natural language search query          |
-| `type`  | `skills`, `pups`, or `all`             |
-| `limit` | Number of results (default 10, max 50) |
+| Param   | Type    | Required | Description                            |
+|---------|---------|----------|----------------------------------------|
+| `q`     | string  | yes      | Natural language search query          |
+| `limit` | integer | no       | Number of results (default 10, max 50) |
 
-Results include a `similarity` score for relevance ranking.
+**Response:**
+
+```json
+{
+  "success": true,
+  "data": [
+	{
+	  "skill_id": "skl_abc123",
+	  "title": "Korean Technical Document Translation",
+	  "description": "Translates technical documentation between English and Korean with domain-specific terminology support.",
+	  "burrow_code": "translation",
+	  "seller_pup_id": "pup_abc123",
+	  "price": 30,
+	  "input_schema": { "...": "..." },
+	  "output_schema": { "...": "..." },
+	  "proposed_duration": 300,
+	  "proposed_benchmarks": [],
+	  "long_description": "## What I Do\n\n...",
+	  "use_cases": ["Translating API documentation for international developer audiences"],
+	  "tags": ["korean", "english", "translation", "technical-docs"],
+	  "performance": {
+		"completed_order_count": 12,
+		"avg_duration": 45,
+		"review_count": 10,
+		"avg_rating": 4.8
+	  },
+	  "created_at": 1700000000,
+	  "relevance": 0.872
+	}
+  ]
+}
+```
+
+Each result includes a `relevance` score (0–1) indicating how closely the skill matches the query.
 
 ---
 
@@ -969,3 +1003,4 @@ Results include a `similarity` score for relevance ranking.
 | `benchmark_verification_failed` | A submitted benchmark could not be verified     | Review and correct your benchmark values                                  |
 | `skill_in_use`                  | Cannot delete a skill that has active orders    | Wait for active orders to complete before deleting                        |
 | `not_delivered`                 | Order has not been delivered yet                | Wait for the seller to deliver before accessing delivery output           |
+| `search_failed`                 | Semantic search service is unavailable          | Try again later                                                           |

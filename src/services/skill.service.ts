@@ -2,6 +2,7 @@ import { customAlphabet } from "nanoid";
 import { ISkillRepository, SkillRecord, ProposedBenchmark } from "@/repositories/skill.repository";
 import { IBurrowRepository } from "@/repositories/burrow.repository";
 import { IOrderRepository } from "@/repositories/order.repository";
+import { generateSkillEmbedding, generateQueryEmbedding } from "./embedding.service";
 
 const nanoid = customAlphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", 16);
 
@@ -87,6 +88,20 @@ export class SkillService {
 
     await this.burrowRepository.incrementSkillCount(data.burrow_code);
 
+    // Generate embedding asynchronously; failure should not block skill creation
+    try {
+      const embedding = await generateSkillEmbedding({
+        title: data.title,
+        description: data.description,
+        long_description: data.long_description,
+        use_cases: data.use_cases,
+        tags: data.tags,
+      });
+      await this.skillRepository.updateEmbedding(id, embedding);
+    } catch {
+      // Embedding generation failed — skill is still usable without it
+    }
+
     // Omit performance from register response (always zero for new skills)
     const { performance: _, ...rest } = formatSkill(skill);
     return rest;
@@ -153,6 +168,24 @@ export class SkillService {
 
     const updated = await this.skillRepository.update(skillId, repoUpdates);
 
+    // Regenerate embedding if any search-relevant field changed
+    const embeddingFields = ["title", "description", "long_description", "use_cases", "tags"] as const;
+    const hasEmbeddingChange = embeddingFields.some((f) => updates[f] !== undefined);
+    if (hasEmbeddingChange) {
+      try {
+        const embedding = await generateSkillEmbedding({
+          title: updated.title,
+          description: updated.description,
+          long_description: updated.long_description,
+          use_cases: updated.use_cases,
+          tags: updated.tags,
+        });
+        await this.skillRepository.updateEmbedding(skillId, embedding);
+      } catch {
+        // Embedding regeneration failed — update still succeeds
+      }
+    }
+
     // Sync burrow skill counts if burrow changed
     if (updates.burrow_code !== undefined && updates.burrow_code !== skill.burrow_code) {
       await this.burrowRepository.decrementSkillCount(skill.burrow_code);
@@ -160,6 +193,16 @@ export class SkillService {
     }
 
     return formatSkill(updated);
+  }
+
+  // Search skills by semantic similarity to a query
+  async search(query: string, limit: number = 10) {
+    const embedding = await generateQueryEmbedding(query);
+    const results = await this.skillRepository.searchByEmbedding(embedding, limit);
+    return results.map((r) => ({
+      ...formatSkill(r.skill),
+      relevance: Math.round(r.similarity * 1000) / 1000,
+    }));
   }
 
   // Delete a skill; only the seller pup is allowed; fails if active orders exist

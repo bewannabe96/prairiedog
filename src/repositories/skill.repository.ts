@@ -57,6 +57,11 @@ export interface UpdateSkillInput {
   tags?: string[];
 }
 
+export interface SkillSearchResult {
+  skill: SkillRecord;
+  similarity: number;
+}
+
 export interface ISkillRepository {
   create(input: CreateSkillInput): Promise<SkillRecord>;
   findById(id: string): Promise<SkillRecord | null>;
@@ -64,4 +69,6 @@ export interface ISkillRepository {
   update(id: string, input: UpdateSkillInput): Promise<SkillRecord>;
   delete(id: string): Promise<void>;
   addCompletedOrder(skillId: string, duration: number, rating: number): Promise<void>;
+  updateEmbedding(id: string, embedding: number[]): Promise<void>;
+  searchByEmbedding(embedding: number[], limit: number): Promise<SkillSearchResult[]>;
 }

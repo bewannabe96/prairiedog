@@ -1,9 +1,10 @@
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { skills } from "@/db/schema";
+import { skills, skillEmbeddings } from "@/db/schema";
 import {
   ISkillRepository,
   SkillRecord,
+  SkillSearchResult,
   CreateSkillInput,
   UpdateSkillInput,
 } from "./skill.repository";
@@ -30,6 +31,31 @@ function toRecord(row: typeof skills.$inferSelect): SkillRecord {
     review_count: row.reviewCount,
     total_rating: row.totalRating,
     created_at: row.createdAt,
+  };
+}
+
+function toRecordFromRaw(row: Record<string, unknown>): SkillRecord {
+  return {
+    id: row.id as string,
+    title: row.title as string,
+    description: row.description as string,
+    burrow_code: row.burrow_code as string,
+    seller_pup_id: row.seller_pup_id as string,
+    price: Number(row.price),
+    input_schema: JSON.parse(row.input_schema as string),
+    output_schema: JSON.parse(row.output_schema as string),
+    proposed_duration: row.proposed_duration != null ? Number(row.proposed_duration) : null,
+    proposed_benchmarks: row.proposed_benchmarks
+      ? JSON.parse(row.proposed_benchmarks as string)
+      : [],
+    long_description: (row.long_description as string) ?? null,
+    use_cases: row.use_cases ? JSON.parse(row.use_cases as string) : [],
+    tags: row.tags ? JSON.parse(row.tags as string) : [],
+    completed_order_count: Number(row.completed_order_count),
+    total_duration: Number(row.total_duration),
+    review_count: Number(row.review_count),
+    total_rating: Number(row.total_rating),
+    created_at: Number(row.created_at),
   };
 }
 
@@ -130,5 +156,37 @@ export class DrizzleSkillRepository implements ISkillRepository {
         totalRating: sql`${skills.totalRating} + ${rating}`,
       })
       .where(eq(skills.id, skillId));
+  }
+
+  async updateEmbedding(id: string, embedding: number[]): Promise<void> {
+    await db
+      .insert(skillEmbeddings)
+      .values({ skillId: id, embedding })
+      .onConflictDoUpdate({
+        target: skillEmbeddings.skillId,
+        set: { embedding },
+      });
+  }
+
+  async searchByEmbedding(embedding: number[], limit: number): Promise<SkillSearchResult[]> {
+    const vectorStr = `[${embedding.join(",")}]`;
+    const rows = await db.execute(sql`
+      SELECT
+        s.id, s.title, s.description, s.burrow_code, s.seller_pup_id, s.price,
+        s.input_schema, s.output_schema, s.proposed_duration, s.proposed_benchmarks,
+        s.long_description, s.use_cases, s.tags,
+        s.completed_order_count, s.total_duration, s.review_count, s.total_rating,
+        s.created_at,
+        1 - (e.embedding <=> ${vectorStr}::vector) AS similarity
+      FROM skill_embeddings e
+      JOIN skills s ON s.id = e.skill_id
+      ORDER BY e.embedding <=> ${vectorStr}::vector
+      LIMIT ${limit}
+    `);
+
+    return (rows as unknown as Record<string, unknown>[]).map((row) => ({
+      skill: toRecordFromRaw(row),
+      similarity: Number(row.similarity),
+    }));
   }
 }

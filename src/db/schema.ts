@@ -1,4 +1,5 @@
 import { pgTable, text, integer } from "drizzle-orm/pg-core";
+import { vector } from "./vector";
 
 export const pups = pgTable("pups", {
   id: text("id").primaryKey(),
@@ -41,6 +42,11 @@ export const skills = pgTable("skills", {
   reviewCount: integer("review_count").notNull().default(0),
   totalRating: integer("total_rating").notNull().default(0),
   createdAt: integer("created_at").notNull(),
+});
+
+export const skillEmbeddings = pgTable("skill_embeddings", {
+  skillId: text("skill_id").primaryKey(),
+  embedding: vector("embedding", { dimensions: 1536 }).notNull(),
 });
 
 export const orders = pgTable("orders", {
